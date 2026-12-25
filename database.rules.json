@@ -2,34 +2,86 @@
   "rules": {
     "rooms": {
       "spotdiff-main": {
-        "status": {
+        "hostUid": {
           ".read": true,
-          ".write": true
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid)"
         },
-        "round": {
+        "state": {
           ".read": true,
-          ".write": true
+          ".write": "auth != null && auth.uid === root.child('rooms/spotdiff-main/hostUid').val()"
+        },
+        "scores": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === root.child('rooms/spotdiff-main/hostUid').val()"
         },
         "players": {
           ".read": true,
-          "$name": {
-            ".write": true
+          ".write": "auth != null && auth.uid === root.child('rooms/spotdiff-main/hostUid').val()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "answers": {
+          ".read": "auth != null && auth.uid === root.child('rooms/spotdiff-main/hostUid').val()",
+          ".write": "auth != null && auth.uid === root.child('rooms/spotdiff-main/hostUid').val()",
+          "$round": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/spotdiff-main/state/status').val() === 'reveal' && root.child('rooms/spotdiff-main/state/round/k').val() === $round && now <= root.child('rooms/spotdiff-main/state/round/endsAt').val()",
+              ".validate": "newData.hasChildren(['card', 'at']) && newData.child('card').isNumber() && newData.child('card').val() >= 0 && newData.child('card').val() < 10 && newData.child('card').val() % 1 === 0 && newData.child('at').val() === now",
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         }
       },
       "speedcolors-main": {
-        "status": {
+        "hostUid": {
           ".read": true,
-          ".write": true
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid)"
         },
-        "round": {
+        "state": {
           ".read": true,
-          ".write": true
+          ".write": "auth != null && auth.uid === root.child('rooms/speedcolors-main/hostUid').val()"
+        },
+        "scores": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === root.child('rooms/speedcolors-main/hostUid').val()"
         },
         "players": {
           ".read": true,
-          "$name": {
-            ".write": true
+          ".write": "auth != null && auth.uid === root.child('rooms/speedcolors-main/hostUid').val()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "answers": {
+          ".read": "auth != null && auth.uid === root.child('rooms/speedcolors-main/hostUid').val()",
+          ".write": "auth != null && auth.uid === root.child('rooms/speedcolors-main/hostUid').val()",
+          "$round": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/speedcolors-main/state/status').val() === 'color' && root.child('rooms/speedcolors-main/state/round/k').val() === $round && now <= root.child('rooms/speedcolors-main/state/round/endsAt').val()",
+              ".validate": "newData.hasChildren(['colors', 'at']) && newData.child('colors').isString() && newData.child('colors').val().length <= 500 && newData.child('at').val() === now",
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         }
       },
